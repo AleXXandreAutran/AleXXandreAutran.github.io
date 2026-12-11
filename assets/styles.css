@@ -322,6 +322,14 @@ html[data-theme="dark"] .moon-icon { color: var(--text); }
   margin: 0 0 var(--space-5);
 }
 
+.research-publications-intro p {
+  margin: 0 0 var(--space-3);
+}
+
+.research-publications-intro p:last-child {
+  margin-bottom: 0;
+}
+
 .pdf-link,
 .research-summary-toggle {
   display: inline-flex;
