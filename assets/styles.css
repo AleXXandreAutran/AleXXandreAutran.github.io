@@ -317,9 +317,12 @@ html[data-theme="dark"] .moon-icon { color: var(--text); }
 
 .section-intro,
 .master-course-intro,
-.other-intro,
-.research-publications-intro {
+.other-intro {
   margin: 0 0 var(--space-5);
+}
+
+.research-publications-intro {
+  margin: 0 0 var(--space-6);
 }
 
 .research-publications-intro p {
