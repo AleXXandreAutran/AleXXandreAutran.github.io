@@ -1217,8 +1217,8 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
   if (!canvas) return;
 
   const DT = 1 / 300;
-  const WINDOW_STEPS = 300;
-  const STEPS_PER_SECOND = 22;
+  const WINDOW_STEPS = 150;
+  const STEPS_PER_SECOND = 11;
   const BLOCK = 1 << 15;
   const BAND_CONSTANT = Math.cbrt(1.5);
 
@@ -1522,7 +1522,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     readout.delta.textContent = state.delta.toFixed(3);
     readout.reference.textContent = bandHalfWidth().toFixed(3);
     readout.exponent.textContent = (2 * state.hurst / (1 + state.hurst)).toFixed(3);
-    if (state.elapsed < 0.15) return;
+    if (state.elapsed < 0.08) return;
     const tracking = state.trackingCost / state.elapsed;
     const adjust = state.adjustCost / state.elapsed;
     readout.tracking.textContent = format(tracking);
@@ -1541,7 +1541,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     }
     requestAnimationFrame(frame);
     if (state.lastFrame === null) state.lastFrame = now;
-    const seconds = Math.min((now - state.lastFrame) / 1000, 0.1);
+    const seconds = Math.max(0, Math.min((now - state.lastFrame) / 1000, 0.1));
     state.lastFrame = now;
     state.carry += seconds * STEPS_PER_SECOND;
     while (state.carry >= 1) {
