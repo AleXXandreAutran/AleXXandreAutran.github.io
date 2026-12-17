@@ -526,7 +526,8 @@ html[data-theme="light"] .profile-links .profile-link {
   background: #ffffff;
 }
 
-.profile-links .profile-link:hover {
+.profile-links .profile-link:hover,
+html[data-theme="light"] .profile-links .profile-link:hover {
   border-color: var(--link);
   color: var(--link);
 }
