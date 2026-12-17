@@ -258,8 +258,11 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-sim .fbm-model > :not(:first-child) { margin-top: calc(var(--minor) - var(--inset)); }
 .fbm-sim .fbm-model > .fbm-formula,
 .fbm-sim .fbm-model > .fbm-formula + p { margin-top: calc(var(--minor) - var(--inset) - 2px); }
+.fbm-sim .fbm-model > .fbm-boxed,
+.fbm-sim .fbm-model > .fbm-boxed + p { margin-top: calc(var(--minor) - var(--inset) - 4px); }
 
 .fbm-sim mjx-container:not([display="true"]) { line-height: 0; }
+.fbm-sim mjx-container:not([display="true"]) mjx-break { white-space: nowrap; }
 
 @container (max-width: 620px) {
   .fbm-panel-row { grid-template-columns: 1fr; gap: calc(var(--major) - var(--inset-hint) - var(--inset)); }
@@ -439,7 +442,7 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
       <div class="research-summary-panel research-animation-panel" id="animation-1"
         role="region" aria-labelledby="paper-title-1" hidden>
         <div class="fbm-sim">
-          <p class="fbm-lead">The target \(\Theta_t = \sigma B^H_t\) moves randomly. The controller \(\varphi_t\) pays for its squared distance to the target and \(\lambda\) per unit moved: it stays still while the target remains in a band of half-width \(\delta\), and moves only at its edges.</p>
+          <p class="fbm-lead">The problem is to track a randomly moving target \(\Theta_t = \sigma B^H_t\) (fractional Brownian motion with Hurst parameter \(H\) and volatility \(\sigma\)). The controller \(\varphi_t\) pays for its squared distance to the target and \(\lambda\) per unit moved: it stays still while the target remains in a band of half-width \(\delta\), and moves only at its edges.</p>
 
           <figure class="fbm-plot">
             <canvas id="fbmCanvas" role="img" aria-label="Animated plot of a fractional Brownian target and the controller that follows it."></canvas>
@@ -486,10 +489,10 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
 
           <section class="fbm-model" aria-label="Model">
             <p>The controller minimizes the quantity</p>
-            <div class="fbm-formula">\[ J_\lambda(\varphi) = \mathbf{E}\Big[\frac{1}{2}\int_0^T a\,(\varphi_t - \Theta_t)^2\,dt + \lambda \int_{[0,T]} b\,d|\varphi|_t\Big]. \]</div>
-            <p>As \(\lambda \to 0\), the optimal value satisfies</p>
-            <div class="fbm-formula">\[ V_\lambda(T,a,b,\sigma) \underset{\lambda \to 0}{\sim} \kappa_H\, T\, a^{\frac{1-H}{1+H}}\, (\lambda b)^{\frac{2H}{1+H}}\, \sigma^{\frac{2}{1+H}}. \]</div>
-            <p>Here \(a = b = \sigma = 1\). Changing \(H\) or \(\lambda\) resets the band to \(\delta^\star = (3/2)^{1/3}\lambda^{H/(1+H)}\), optimal for \(H = 1/2\) and of the right scale otherwise. Moving \(\delta\) trades tracking cost against adjustment cost.</p>
+            <div class="fbm-formula">\[ J_\lambda(\varphi) = \mathbf{E}\Big[\frac{1}{2}\int_0^T a\,(\varphi_t - \Theta_t)^2\,dt + \lambda \int_{[0,T]} b\,d|\varphi|_t\Big], \]</div>
+            <p>with horizon \(T\), weights \(a, b > 0\), and \(|\varphi|_t\) the total variation of \(\varphi\) on \([0,t]\). As \(\lambda \to 0\), the optimal value \(V_\lambda = \inf_\varphi J_\lambda(\varphi)\) satisfies</p>
+            <div class="fbm-formula fbm-boxed">\[ \boxed{V_\lambda(T,a,b,\sigma) \underset{\lambda \to 0}{\sim} \kappa_H\, T\, a^{\frac{1-H}{1+H}}\, (\lambda b)^{\frac{2H}{1+H}}\, \sigma^{\frac{2}{1+H}}}\,, \]</div>
+            <p>where \(\kappa_H > 0\) depends only on \(H\). Here \(a = b = \sigma = 1\). Changing \(H\) or \(\lambda\) resets the band to \(\delta^\star = (3/2)^{1/3}\lambda^{H/(1+H)}\), optimal for \(H = 1/2\) and of the right scale otherwise. Moving \(\delta\) trades tracking cost against adjustment cost.</p>
           </section>
         </div>
       </div>
@@ -1215,7 +1218,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
 
   const DT = 1 / 300;
   const WINDOW_STEPS = 300;
-  const STEPS_PER_SECOND = 35;
+  const STEPS_PER_SECOND = 22;
   const BLOCK = 1 << 15;
   const BAND_CONSTANT = Math.cbrt(1.5);
 
@@ -1372,7 +1375,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     h.theta.push(state.theta);
     h.phi.push(state.phi);
     h.delta.push(state.delta);
-    if (h.theta.length > WINDOW_STEPS + 1) {
+    if (h.theta.length > WINDOW_STEPS + 2) {
       h.theta.shift();
       h.phi.shift();
       h.delta.shift();
@@ -1385,9 +1388,10 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     state.theta = 0;
     state.phi = 0;
     state.history = { theta: [], phi: [], delta: [] };
-    for (let i = 0; i <= WINDOW_STEPS; i++) step();
+    for (let i = 0; i < WINDOW_STEPS + 2; i++) step();
+    state.carry = 0;
     resetCosts();
-    fitScale(true);
+    fitScale();
   }
 
   function readColors() {
@@ -1396,26 +1400,32 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     state.colors = { text: get('--text'), subtle: get('--subtle'), link: get('--link'), red: get('--fbm-red') };
   }
 
-  function fitScale(immediate) {
+  function headValue(values) {
+    const n = values.length;
+    return values[n - 2] + (values[n - 1] - values[n - 2]) * state.carry;
+  }
+
+  function fitScale(seconds) {
     const h = state.history;
     let lo = Infinity;
     let hi = -Infinity;
-    for (let i = 0; i < h.theta.length; i++) {
-      lo = Math.min(lo, h.theta[i] - h.delta[i], h.phi[i]);
-      hi = Math.max(hi, h.theta[i] + h.delta[i], h.phi[i]);
-    }
+    const include = (theta, phi, delta) => {
+      lo = Math.min(lo, theta - delta, phi);
+      hi = Math.max(hi, theta + delta, phi);
+    };
+    for (let i = 0; i < h.theta.length - 1; i++) include(h.theta[i], h.phi[i], h.delta[i]);
+    include(headValue(h.theta), headValue(h.phi), headValue(h.delta));
     const pad = 0.02 * (hi - lo || 1);
     const targetMin = lo - pad;
     const targetMax = hi + pad;
-    if (immediate) {
+    if (seconds === undefined) {
       state.yMin = targetMin;
       state.yMax = targetMax;
-    } else {
-      state.yMin += (targetMin - state.yMin) * 0.08;
-      state.yMax += (targetMax - state.yMax) * 0.08;
-      state.yMin = Math.min(state.yMin, lo);
-      state.yMax = Math.max(state.yMax, hi);
+      return;
     }
+    const ease = 1 - Math.exp(-seconds / 0.5);
+    state.yMin = Math.min(state.yMin + (targetMin - state.yMin) * ease, lo);
+    state.yMax = Math.max(state.yMax + (targetMax - state.yMax) * ease, hi);
   }
 
   function resizeCanvas() {
@@ -1442,12 +1452,24 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     const right = width - 5;
     const top = 3;
     const bottom = height - 3;
-    const x = (i) => left + (i / WINDOW_STEPS) * (right - left);
+    const head = n - 2 + state.carry;
+    const dx = (right - left) / WINDOW_STEPS;
+    const x = (i) => right - (head - i) * dx;
     const y = (v) => bottom - ((v - state.yMin) / (state.yMax - state.yMin)) * (bottom - top);
+    const theta = headValue(h.theta);
+    const phi = headValue(h.phi);
+    const delta = headValue(h.delta);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, 0, width - left, height);
+    ctx.clip();
 
     ctx.beginPath();
-    for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(h.theta[i] + h.delta[i]));
-    for (let i = n - 1; i >= 0; i--) ctx.lineTo(x(i), y(h.theta[i] - h.delta[i]));
+    for (let i = 0; i < n - 1; i++) ctx.lineTo(x(i), y(h.theta[i] + h.delta[i]));
+    ctx.lineTo(right, y(theta + delta));
+    ctx.lineTo(right, y(theta - delta));
+    for (let i = n - 2; i >= 0; i--) ctx.lineTo(x(i), y(h.theta[i] - h.delta[i]));
     ctx.closePath();
     ctx.globalAlpha = 0.08;
     ctx.fillStyle = c.text;
@@ -1459,31 +1481,33 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     ctx.lineWidth = 1.1;
     ctx.strokeStyle = c.red;
     ctx.beginPath();
-    for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(h.theta[i]));
+    for (let i = 0; i < n - 1; i++) ctx.lineTo(x(i), y(h.theta[i]));
+    ctx.lineTo(right, y(theta));
     ctx.stroke();
 
     ctx.lineWidth = 2.2;
     ctx.strokeStyle = c.link;
     ctx.beginPath();
-    for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(h.phi[i]));
+    for (let i = 0; i < n - 1; i++) ctx.lineTo(x(i), y(h.phi[i]));
+    ctx.lineTo(right, y(phi));
     ctx.stroke();
+    ctx.restore();
 
-    const last = n - 1;
     ctx.setLineDash([3, 3]);
     ctx.lineWidth = 1;
     ctx.strokeStyle = c.subtle;
     ctx.beginPath();
-    ctx.moveTo(x(last), y(h.theta[last]));
-    ctx.lineTo(x(last), y(h.phi[last]));
+    ctx.moveTo(right, y(theta));
+    ctx.lineTo(right, y(phi));
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = c.red;
     ctx.beginPath();
-    ctx.arc(x(last), y(h.theta[last]), 3, 0, 2 * Math.PI);
+    ctx.arc(right, y(theta), 3, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillStyle = c.link;
     ctx.beginPath();
-    ctx.arc(x(last), y(h.phi[last]), 4, 0, 2 * Math.PI);
+    ctx.arc(right, y(phi), 4, 0, 2 * Math.PI);
     ctx.fill();
   }
 
@@ -1498,7 +1522,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     readout.delta.textContent = state.delta.toFixed(3);
     readout.reference.textContent = bandHalfWidth().toFixed(3);
     readout.exponent.textContent = (2 * state.hurst / (1 + state.hurst)).toFixed(3);
-    if (state.elapsed < 0.25) return;
+    if (state.elapsed < 0.15) return;
     const tracking = state.trackingCost / state.elapsed;
     const adjust = state.adjustCost / state.elapsed;
     readout.tracking.textContent = format(tracking);
@@ -1524,7 +1548,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
       step();
       state.carry -= 1;
     }
-    fitScale(false);
+    fitScale(seconds);
     draw();
     if (now - lastReadout > 200) {
       updateReadout();
