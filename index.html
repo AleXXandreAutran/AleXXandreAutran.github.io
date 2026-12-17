@@ -120,8 +120,9 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 
 .fbm-plot canvas {
   display: block;
-  width: 100%;
-  height: 250px;
+  width: 84%;
+  height: 210px;
+  margin: 0 auto;
 }
 
 .fbm-legend {
@@ -267,11 +268,12 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 @container (max-width: 620px) {
   .fbm-panel-row { grid-template-columns: 1fr; gap: calc(var(--major) - var(--inset-hint) - var(--inset)); }
   .fbm-formula { font-size: 11px; }
-  .fbm-plot canvas { height: 220px; }
+  .fbm-plot canvas { height: 186px; }
 }
 
 @container (max-width: 420px) {
   .fbm-formula { font-size: 10px; }
+  .fbm-plot canvas { width: 100%; height: 220px; }
 }
 </style>
 <script defer src="assets/script.js?v=simulation"></script>
@@ -1456,7 +1458,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     const n = h.theta.length;
     ctx.clearRect(0, 0, width, height);
 
-    const left = 1;
+    const left = 5;
     const right = width - 5;
     const top = 3;
     const bottom = height - 3;
