@@ -169,10 +169,11 @@
     if (!panel) return;
 
     const title = button.closest('.research-item').querySelector('h3').textContent.trim();
+    const label = button.dataset.panelLabel || 'summary';
     button.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') !== 'true';
       button.setAttribute('aria-expanded', String(expanded));
-      button.setAttribute('aria-label', `${expanded ? 'Hide' : 'Show'} summary: ${title}`);
+      button.setAttribute('aria-label', `${expanded ? 'Hide' : 'Show'} ${label}: ${title}`);
       panel.hidden = !expanded;
       if (expanded) typesetSummary(panel);
     });
