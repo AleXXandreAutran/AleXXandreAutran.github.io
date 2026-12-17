@@ -261,7 +261,7 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-sim .fbm-model > .fbm-boxed,
 .fbm-sim .fbm-model > .fbm-boxed + p { margin-top: calc(var(--minor) - var(--inset) - 4px); }
 
-.fbm-sim mjx-container:not([display="true"]) { line-height: 0; }
+.fbm-sim mjx-container:not([display="true"]) { display: inline-block; line-height: 0; }
 .fbm-sim mjx-container:not([display="true"]) mjx-break { white-space: nowrap; }
 
 @container (max-width: 620px) {
@@ -1359,8 +1359,16 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     state.elapsed = 0;
   }
 
+  function restartCosts() {
+    const gap = state.phi - state.theta;
+    if (gap > state.delta) state.phi = state.theta + state.delta;
+    else if (gap < -state.delta) state.phi = state.theta - state.delta;
+    resetCosts();
+    updateReadout();
+  }
+
   function step() {
-    if (state.noiseIndex >= state.noise.length) refreshNoise();
+    if (!state.noise || state.noiseIndex >= state.noise.length) refreshNoise();
     state.theta += Math.pow(DT, state.hurst) * state.noise[state.noiseIndex++];
     let move = 0;
     const gap = state.phi - state.theta;
@@ -1522,7 +1530,12 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     readout.delta.textContent = state.delta.toFixed(3);
     readout.reference.textContent = bandHalfWidth().toFixed(3);
     readout.exponent.textContent = (2 * state.hurst / (1 + state.hurst)).toFixed(3);
-    if (state.elapsed < 0.08) return;
+    if (state.elapsed < 0.08) {
+      readout.tracking.textContent = '–';
+      readout.adjust.textContent = '–';
+      readout.total.textContent = '–';
+      return;
+    }
     const tracking = state.trackingCost / state.elapsed;
     const adjust = state.adjustCost / state.elapsed;
     readout.tracking.textContent = format(tracking);
@@ -1576,23 +1589,20 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
 
   hurstInput.addEventListener('input', () => {
     state.hurst = Number(hurstInput.value);
+    state.noise = null;
     resetBand();
-    if (state.started) refreshNoise();
-    resetCosts();
-    updateReadout();
+    restartCosts();
   });
 
   lambdaInput.addEventListener('input', () => {
     state.lambda = Math.pow(10, Number(lambdaInput.value));
     resetBand();
-    resetCosts();
-    updateReadout();
+    restartCosts();
   });
 
   deltaInput.addEventListener('input', () => {
     state.delta = Math.pow(10, Number(deltaInput.value));
-    resetCosts();
-    updateReadout();
+    restartCosts();
   });
 
   new MutationObserver(() => {
