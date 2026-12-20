@@ -100,6 +100,7 @@ window.MathJax = {
   --inset-small: calc((1.65 - 0.727) * 12.21px / 2);
   --inset-hint: calc((1.65 - 0.727) * 10.88px / 2);
   --plot-inset: 7px;
+  --rule: color-mix(in srgb, var(--text) 20%, transparent);
   container-type: inline-size;
   min-width: 0;
   font-size: var(--fs-body);
@@ -145,12 +146,14 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-panel-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
   margin-top: calc(var(--major) - var(--inset-small));
-  padding: calc(var(--minor) - var(--inset)) var(--minor) calc(var(--minor) - var(--inset-hint));
-  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border: 1px solid var(--rule);
   border-radius: 8px;
 }
+
+.fbm-box { padding: calc(var(--minor) - var(--inset)) var(--minor) calc(var(--minor) - var(--inset-hint)); }
+.fbm-box + .fbm-box { padding-inline: 0; border-left: 1px solid var(--rule); }
+.fbm-box + .fbm-box > * { padding-inline: var(--minor); }
 
 .fbm-box h4 {
   margin: 0 0 calc(var(--minor) - 2 * var(--inset));
@@ -164,6 +167,7 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-control label {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
   color: var(--muted);
 }
@@ -172,6 +176,7 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-costs dd {
   font-family: MJX-NCM-ZERO, MJX-NCM-N, serif;
   font-size: 1.234em;
+  line-height: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -239,8 +244,12 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 }
 
 .fbm-costs { margin: 0; display: grid; gap: calc(var(--minor) - 2 * var(--inset)); }
-.fbm-costs + .fbm-costs { margin-top: calc(var(--major) - 2 * var(--inset)); }
-.fbm-costs div { display: flex; justify-content: space-between; gap: 8px; }
+.fbm-costs + .fbm-costs {
+  margin-top: calc(var(--minor) - var(--inset));
+  padding-top: calc(var(--minor) - var(--inset));
+  border-top: 1px solid var(--rule);
+}
+.fbm-costs div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .fbm-costs dt { color: var(--muted); }
 .fbm-costs dd { margin: 0; }
 .fbm-costs .fbm-total { font-weight: 600; }
@@ -271,13 +280,15 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-sim mjx-container:not([display="true"]) mjx-break { white-space: nowrap; }
 
 @container (max-width: 620px) {
-  .fbm-panel-row { grid-template-columns: 1fr; gap: calc(var(--major) - var(--inset-hint) - var(--inset)); }
+  .fbm-panel-row { grid-template-columns: 1fr; }
+  .fbm-box + .fbm-box { border-left: 0; border-top: 1px solid var(--rule); }
   .fbm-formula { font-size: 11px; }
   .fbm-plot canvas { height: 186px; }
 }
 
 @container (max-width: 420px) {
-  .fbm-panel-row { padding-inline: 12px; }
+  .fbm-box,
+  .fbm-box + .fbm-box > * { padding-inline: 12px; }
   .fbm-formula { font-size: 10px; }
   .fbm-plot canvas { width: 100%; height: 220px; }
 }
