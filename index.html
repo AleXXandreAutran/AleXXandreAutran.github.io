@@ -111,14 +111,8 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .research-animation-panel[data-math-state="pending"] .fbm-sim { visibility: hidden; }
 
 .fbm-sim .fbm-lead {
-  margin: 0 0 calc(var(--major) - var(--inset));
+  margin: 0 0 calc(var(--major) - var(--inset) - var(--plot-inset));
   color: var(--muted);
-}
-
-.fbm-stage {
-  padding: calc(var(--minor) - var(--plot-inset)) var(--minor) calc(var(--minor) - var(--inset-hint));
-  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
-  border-radius: 8px;
 }
 
 .fbm-plot { margin: 0; }
@@ -152,7 +146,10 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
-  margin-top: calc(var(--major) - var(--inset-small) - var(--inset));
+  margin-top: calc(var(--major) - var(--inset-small));
+  padding: calc(var(--minor) - var(--inset)) var(--minor) calc(var(--minor) - var(--inset-hint));
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 8px;
 }
 
 .fbm-box h4 {
@@ -280,6 +277,7 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 }
 
 @container (max-width: 420px) {
+  .fbm-panel-row { padding-inline: 12px; }
   .fbm-formula { font-size: 10px; }
   .fbm-plot canvas { width: 100%; height: 220px; }
 }
@@ -455,7 +453,6 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
         <div class="fbm-sim">
           <p class="fbm-lead">The problem is to track a randomly moving target \(\Theta_t = \sigma B^H_t\) (fractional Brownian motion with Hurst parameter \(H\) and volatility \(\sigma\)). The controller \(\varphi_t\) pays for its squared distance to the target and \(\lambda\) per unit moved: it stays still while the target remains in a band of half-width \(\delta\), and moves only at its edges.</p>
 
-          <div class="fbm-stage">
           <figure class="fbm-plot">
             <canvas id="fbmCanvas" role="img" aria-label="Animated plot of a fractional Brownian target and the controller that follows it."></canvas>
             <ul class="fbm-legend">
@@ -497,7 +494,6 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
                 <div><dt>Cost exponent \(2H/(1+H)\)</dt><dd id="fbmExponentValue">–</dd></div>
               </dl>
             </section>
-          </div>
           </div>
 
           <section class="fbm-model" aria-label="Model">
