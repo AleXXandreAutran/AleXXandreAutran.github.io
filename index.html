@@ -94,7 +94,6 @@ window.MathJax = {
 <style>
 .fbm-sim {
   --fbm-red: #ff6b6b;
-  --rule: color-mix(in srgb, var(--text) 20%, transparent);
   --major: 24px;
   --minor: 16px;
   --inset: calc((1.65 - 0.727) * 13.08px / 2);
@@ -112,8 +111,14 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .research-animation-panel[data-math-state="pending"] .fbm-sim { visibility: hidden; }
 
 .fbm-sim .fbm-lead {
-  margin: 0 0 calc(var(--major) - var(--inset) - var(--plot-inset));
+  margin: 0 0 calc(var(--major) - var(--inset));
   color: var(--muted);
+}
+
+.fbm-stage {
+  padding: calc(var(--minor) - var(--plot-inset)) var(--minor) calc(var(--minor) - var(--inset-hint));
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 8px;
 }
 
 .fbm-plot { margin: 0; }
@@ -140,17 +145,14 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 
 .fbm-swatch { width: 18px; height: 2px; background: currentColor; }
 .fbm-swatch.fbm-target { color: var(--fbm-red); }
-.fbm-swatch.fbm-controller { color: var(--link); height: 3px; }
+.fbm-swatch.fbm-controller { color: var(--link); }
 .fbm-swatch.fbm-band { height: 10px; color: var(--text); opacity: 0.12; }
 
 .fbm-panel-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
-  margin-top: calc(var(--major) - var(--inset-small));
-  padding: calc(var(--major) - var(--inset)) 0 calc(var(--major) - var(--inset-hint));
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  margin-top: calc(var(--major) - var(--inset-small) - var(--inset));
 }
 
 .fbm-box h4 {
@@ -169,7 +171,14 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
   color: var(--muted);
 }
 
-.fbm-control output { color: var(--text); font-variant-numeric: tabular-nums; }
+.fbm-control output,
+.fbm-costs dd {
+  font-family: MJX-NCM-ZERO, MJX-NCM-N, serif;
+  font-size: 1.234em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fbm-control output { color: var(--text); }
 
 .fbm-control input[type="range"] {
   --fill: 50%;
@@ -185,44 +194,41 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 }
 
 .fbm-control input[type="range"]::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(var(--link), var(--link)) 0 0 / var(--fill) 100% no-repeat, var(--track);
+  height: 1px;
+  background: linear-gradient(var(--text), var(--text)) 0 0 / var(--fill) 100% no-repeat, var(--track);
 }
 
 .fbm-control input[type="range"]::-webkit-slider-thumb {
-  width: 9px;
-  height: 9px;
-  margin-top: -3px;
+  width: 2px;
+  height: 11px;
+  margin-top: -5px;
   border: 0;
-  border-radius: 50%;
-  background: var(--link);
+  border-radius: 1px;
+  background: var(--text);
   -webkit-appearance: none;
   appearance: none;
 }
 
 .fbm-control input[type="range"]::-moz-range-track {
-  height: 3px;
-  border-radius: 2px;
+  height: 1px;
   background: var(--track);
 }
 
 .fbm-control input[type="range"]::-moz-range-progress {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--link);
+  height: 1px;
+  background: var(--text);
 }
 
 .fbm-control input[type="range"]::-moz-range-thumb {
-  width: 9px;
-  height: 9px;
+  width: 2px;
+  height: 11px;
   border: 0;
-  border-radius: 50%;
-  background: var(--link);
+  border-radius: 1px;
+  background: var(--text);
 }
 
 .fbm-control input[type="range"]:focus-visible {
-  outline: 2px solid var(--link);
+  outline: 1px solid var(--text);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -230,6 +236,7 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-hint {
   display: flex;
   justify-content: space-between;
+  margin-top: -4px;
   color: var(--subtle);
   font-size: 10.88px;
 }
@@ -238,9 +245,10 @@ html[data-theme="light"] .fbm-sim { --fbm-red: #d62728; }
 .fbm-costs + .fbm-costs { margin-top: calc(var(--major) - 2 * var(--inset)); }
 .fbm-costs div { display: flex; justify-content: space-between; gap: 8px; }
 .fbm-costs dt { color: var(--muted); }
-.fbm-costs dd { margin: 0; font-variant-numeric: tabular-nums; }
-.fbm-costs .fbm-total { padding-top: calc(var(--minor) - 2 * var(--inset)); border-top: 1px solid var(--rule); font-weight: 600; }
+.fbm-costs dd { margin: 0; }
+.fbm-costs .fbm-total { font-weight: 600; }
 .fbm-costs .fbm-total dt { color: var(--text); }
+.fbm-costs .fbm-total dd { font-family: MJX-NCM-ZERO, MJX-NCM-B, serif; font-weight: 400; }
 
 .fbm-model {
   margin-top: calc(var(--major) - var(--inset));
@@ -447,6 +455,7 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
         <div class="fbm-sim">
           <p class="fbm-lead">The problem is to track a randomly moving target \(\Theta_t = \sigma B^H_t\) (fractional Brownian motion with Hurst parameter \(H\) and volatility \(\sigma\)). The controller \(\varphi_t\) pays for its squared distance to the target and \(\lambda\) per unit moved: it stays still while the target remains in a band of half-width \(\delta\), and moves only at its edges.</p>
 
+          <div class="fbm-stage">
           <figure class="fbm-plot">
             <canvas id="fbmCanvas" role="img" aria-label="Animated plot of a fractional Brownian target and the controller that follows it."></canvas>
             <ul class="fbm-legend">
@@ -461,17 +470,17 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
               <h4 id="fbmParametersHeading">Parameters</h4>
               <div class="fbm-control">
                 <label for="fbmHurstInput"><span>Hurst parameter \(H\)</span> <output id="fbmHurstValue" for="fbmHurstInput"></output></label>
-                <input id="fbmHurstInput" type="range" min="0.1" max="0.9" step="0.05" value="0.3">
+                <input id="fbmHurstInput" type="range" min="0.1" max="0.9" step="any" value="0.3">
                 <div class="fbm-hint"><span>rougher</span><span>smoother</span></div>
               </div>
               <div class="fbm-control">
                 <label for="fbmLambdaInput"><span>Adjustment cost \(\lambda\)</span> <output id="fbmLambdaValue" for="fbmLambdaInput"></output></label>
-                <input id="fbmLambdaInput" type="range" min="-3" max="-0.3" step="0.05" value="-1.3">
+                <input id="fbmLambdaInput" type="range" min="-3" max="-0.3" step="any" value="-2.30103">
                 <div class="fbm-hint"><span>cheap moves</span><span>expensive moves</span></div>
               </div>
               <div class="fbm-control">
                 <label for="fbmDeltaInput"><span>Band half-width \(\delta\)</span> <output id="fbmDeltaValue" for="fbmDeltaInput"></output></label>
-                <input id="fbmDeltaInput" type="range" min="-1.6" max="0.2" step="0.01" value="-0.24">
+                <input id="fbmDeltaInput" type="range" min="-1.6" max="0.2" step="any" value="-0.47">
                 <div class="fbm-hint"><span>narrower</span><span>wider</span></div>
               </div>
             </section>
@@ -488,6 +497,7 @@ Outside the lab and studies, I enjoy doing sports, especially running, cycling, 
                 <div><dt>Cost exponent \(2H/(1+H)\)</dt><dd id="fbmExponentValue">–</dd></div>
               </dl>
             </section>
+          </div>
           </div>
 
           <section class="fbm-model" aria-label="Model">
@@ -1222,7 +1232,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
   const DT = 1 / 300;
   const WINDOW_STEPS = 150;
   const STEPS_PER_SECOND = 11;
-  const BLOCK = 1 << 15;
+  const BLOCK = 1 << 12;
   const BAND_CONSTANT = Math.cbrt(1.5);
 
   function mulberry32(seed) {
@@ -1496,7 +1506,6 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     ctx.lineTo(right, y(theta));
     ctx.stroke();
 
-    ctx.lineWidth = 2.2;
     ctx.strokeStyle = c.link;
     ctx.beginPath();
     for (let i = 0; i < n - 1; i++) ctx.lineTo(x(i), y(h.phi[i]));
@@ -1514,11 +1523,11 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
     ctx.setLineDash([]);
     ctx.fillStyle = c.red;
     ctx.beginPath();
-    ctx.arc(right, y(theta), 3, 0, 2 * Math.PI);
+    ctx.arc(right, y(theta), 3.5, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillStyle = c.link;
     ctx.beginPath();
-    ctx.arc(right, y(phi), 4, 0, 2 * Math.PI);
+    ctx.arc(right, y(phi), 3.5, 0, 2 * Math.PI);
     ctx.fill();
   }
 
@@ -1529,7 +1538,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
 
   function updateReadout() {
     readout.hurst.textContent = state.hurst.toFixed(2);
-    readout.lambda.textContent = state.lambda < 0.01 ? state.lambda.toExponential(1) : state.lambda.toFixed(3);
+    readout.lambda.textContent = state.lambda.toFixed(state.lambda < 0.01 ? 4 : 3);
     readout.delta.textContent = state.delta.toFixed(3);
     readout.reference.textContent = bandHalfWidth().toFixed(3);
     readout.exponent.textContent = (2 * state.hurst / (1 + state.hurst)).toFixed(3);
@@ -1581,7 +1590,7 @@ Mathematics oral examinations for L2 students preparing for the Écoles Normales
 
   function resetBand() {
     state.delta = bandHalfWidth();
-    deltaInput.value = Math.log10(state.delta).toFixed(2);
+    deltaInput.value = Math.log10(state.delta);
     paintRange(deltaInput);
   }
 
