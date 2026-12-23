@@ -716,6 +716,7 @@ html[data-theme="light"] .research-number { color: #000; }
 }
 
 .timeline {
+  --current: #ffffff;
   --title-line-height: calc(var(--fs-body) * var(--line-height));
   --date-column: 118px;
   --marker-column: 18px;
@@ -723,6 +724,8 @@ html[data-theme="light"] .research-number { color: #000; }
   --marker-y: calc(var(--title-line-height) / 2);
   position: relative;
 }
+
+html[data-theme="light"] .timeline { --current: var(--text); }
 
 .timeline-item {
   position: relative;
@@ -759,15 +762,19 @@ html[data-theme="light"] .research-number { color: #000; }
   position: relative;
   z-index: 2;
   align-self: start;
-  width: 10px;
-  height: 10px;
-  margin: calc((var(--title-line-height) - 10px) / 2) auto 0;
-  border: 2px solid #000;
+  width: 9px;
+  height: 9px;
+  margin: calc((var(--title-line-height) - 9px) / 2) auto 0;
+  border: 1.5px solid var(--subtle);
   border-radius: 50%;
   background: var(--bg);
 }
 
-html[data-theme="dark"] .timeline-marker { border-color: var(--text); }
+.timeline-item:first-child .timeline-marker {
+  border: 0;
+  background: var(--current);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--current) 20%, var(--bg));
+}
 
 .timeline-content {
   display: grid;
