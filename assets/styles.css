@@ -357,13 +357,10 @@ html[data-theme="dark"] .moon-icon { color: var(--text); }
 
 .research-domains {
   --badge-probability: #92b4ff;
-  --badge-learning: #6fd1c8;
+  --badge-learning: #c4a5f0;
   --badge-control: #f2b26e;
-  --badge-numerical: #c4a5f0;
-  --badge-algebra: #e6a0c4;
-  --badge-finance: #f0a1ae;
-  --badge-biology: #a6cd8c;
-  --badge-physics: #89c5df;
+  --badge-algebra: #f39ab6;
+  --badge-applied: #6fd1c8;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -372,13 +369,10 @@ html[data-theme="dark"] .moon-icon { color: var(--text); }
 
 html[data-theme="light"] .research-domains {
   --badge-probability: #2f5fb3;
-  --badge-learning: #126e65;
-  --badge-control: #995015;
-  --badge-numerical: #7b4fae;
-  --badge-algebra: #914166;
-  --badge-finance: #a13b4d;
-  --badge-biology: #4a6c32;
-  --badge-physics: #27687b;
+  --badge-learning: #7b4fae;
+  --badge-control: #b06119;
+  --badge-algebra: #b23d62;
+  --badge-applied: #17807a;
 }
 
 .domain-badge {
@@ -400,13 +394,13 @@ html[data-theme="light"] .research-domains {
 .domain-learning,
 .domain-statistics { --domain-color: var(--badge-learning); }
 .domain-control,
-.domain-optimization { --domain-color: var(--badge-control); }
-.domain-numerical { --domain-color: var(--badge-numerical); }
+.domain-optimization,
+.domain-numerical { --domain-color: var(--badge-control); }
 .domain-algebra,
 .domain-geometry { --domain-color: var(--badge-algebra); }
-.domain-finance { --domain-color: var(--badge-finance); }
-.domain-biology { --domain-color: var(--badge-biology); }
-.domain-physics { --domain-color: var(--badge-physics); }
+.domain-finance,
+.domain-biology,
+.domain-physics { --domain-color: var(--badge-applied); }
 
 .research-page-heading,
 .resource-page-heading {
