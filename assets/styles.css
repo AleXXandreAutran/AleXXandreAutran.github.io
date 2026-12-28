@@ -323,12 +323,8 @@ html[data-theme="dark"] .moon-icon { color: var(--text); }
   margin: 0 0 var(--space-5);
 }
 
-.research-publications-intro {
-  margin: 0 0 var(--space-6);
-}
-
 .research-publications-intro p {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4);
 }
 
 .research-publications-intro p:last-child {
@@ -459,7 +455,8 @@ html[data-theme="light"] .research-domains {
   text-justify: inter-word;
 }
 
-.about-copy a {
+.about-copy a,
+.current-research a {
   font-weight: 600;
 }
 
