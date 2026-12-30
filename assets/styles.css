@@ -67,7 +67,6 @@ html {
   font-size: 15px;
   background: var(--bg);
   scroll-behavior: smooth;
-  scroll-padding-top: var(--site-header-height);
 }
 
 body {
@@ -128,13 +127,6 @@ a {
 }
 
 html[data-theme="light"] .reading-progress { background: #000000; }
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--bg);
-}
 
 .site-header-inner {
   display: flex;
